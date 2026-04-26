@@ -1,0 +1,95 @@
+﻿@page
+@model MatchManagementApp.UI.Pages.MatchHistoryModel
+@{
+    ViewData["Title"] = "Match History";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/match-history.css" />
+}
+
+<h2 class="mb-4 text-center">Match History</h2>
+
+<form method="get" class="mb-4">
+    <div class="row gy-3 gx-3 align-items-end">
+        <div class="col-12 col-md-4 col-lg-3">
+            <label for="SearchName" class="form-label">Search by name</label>
+            <input type="text" name="SearchName" class="form-control" value="@Model.SearchName" placeholder="Opponent or partner name" />
+        </div>
+        <div class="col-6 col-md-2 col-lg-2">
+            <label for="SearchType" class="form-label">Match Type</label>
+            <select name="SearchType" class="form-select">
+                <option value="">All Types</option>
+                @foreach (var type in Model.AvailableTypes)
+                {
+                    <option value="@type" selected="@(type == Model.SearchType)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2 col-lg-2">
+            <label for="SearchSurface" class="form-label">Surface</label>
+            <select name="SearchSurface" class="form-select">
+                <option value="">All Surfaces</option>
+                @foreach (var surface in Model.AvailableSurfaces)
+                {
+                    <option value="@surface" selected="@(surface == Model.SearchSurface)">@surface</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2 col-lg-1">
+            <label class="form-label">Exact Date</label>
+            <input type="date" name="SearchDate" class="form-control" value="@(Model.SearchDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-md-2 col-lg-1">
+            <label class="form-label">From</label>
+            <input type="date" name="DateFrom" class="form-control" value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-md-2 col-lg-1">
+            <label class="form-label">To</label>
+            <input type="date" name="DateTo" class="form-control" value="@(Model.DateTo?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-12 col-md-2 col-lg-1 d-grid">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover text-center align-middle mb-5">
+        <thead class="table-light">
+            <tr>
+                <th>Type</th>
+                <th>Partner</th>
+                <th>Opponent 1</th>
+                <th>Opponent 2</th>
+                <th>Surface</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var match in Model.MatchSummaries)
+            {
+                <tr>
+                    <td>@match.MatchType</td>
+                    <td>@match.PartnerName</td>
+                    <td>@match.FirstOpponentName</td>
+                    <td>@match.SecondOpponentName</td>
+                    <td>@match.Surface</td>
+                    <td>@(string.IsNullOrEmpty(match.ScoreSummary) ? "-" : match.ScoreSummary)</td>
+                    <td>@(match.MatchDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td>@(match.MatchOver ? "Finished" : "In Progress")</td>
+                    <td>
+                        @if (!match.MatchOver)
+                        {
+                            <a asp-page="/PlayMatch" asp-route-id="@match.MatchId" class="btn btn-sm btn-primary mb-1">Continue</a>
+                        }
+                        <a asp-page="/Analysis" asp-route-id="@match.MatchId" class="btn btn-sm btn-outline-secondary">Details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

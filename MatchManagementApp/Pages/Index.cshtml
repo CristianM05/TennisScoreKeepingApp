@@ -1,0 +1,45 @@
+﻿@page
+@model MatchManagementApp.UI.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/index-page.css" />
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-5">Welcome to the Match Management App</h2>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4 justify-content-center">
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center d-flex flex-column">
+                    <h5 class="card-title">Create New Match</h5>
+                    <p class="card-text flex-grow-1">Set up a singles or doubles match with your chosen rules.</p>
+                    <a asp-page="/CreateMatch" class="btn btn-success mt-auto">Go to Create Match</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center d-flex flex-column">
+                    <h5 class="card-title">Match History</h5>
+                    <p class="card-text flex-grow-1">View all your previously played matches with stats.</p>
+                    <a asp-page="/MatchHistory" class="btn btn-primary mt-auto">View History</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center d-flex flex-column">
+                    <h5 class="card-title">User Profile</h5>
+                    <p class="card-text flex-grow-1">View and manage your account details.</p>
+                    <a asp-page="/Account/User" class="btn btn-info mt-auto">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,88 @@
+﻿.stats-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.stat-card {
+    display: grid;
+    grid-template-areas:
+        "left middle right"
+        "label label label";
+    grid-template-columns: 3rem 1fr 3rem;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.stat-left,
+.stat-right {
+    padding: 0.5rem;
+    font-weight: bold;
+    text-align: center;
+    background: #f9f9f9;
+    z-index: 1;
+}
+
+.stat-left {
+    grid-area: left;
+}
+
+.stat-right {
+    grid-area: right;
+}
+
+/* Middle bar container */
+.stat-middle {
+    position: relative;
+    grid-area: middle;
+    display: flex;
+    height: 1.5rem;
+    margin: 0.5rem 0;
+    background: #eee;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+    .stat-middle .bar {
+        height: 100%;
+        transition: width 0.3s ease;
+        position: absolute;
+        top: 0;
+    }
+
+    .stat-middle .you {
+        left: 0;
+        background: #2196f3;
+    }
+
+    .stat-middle .opp {
+        right: 0;
+        background: #e91e63;
+    }
+
+.stat-label {
+    grid-area: label;
+    padding: 0.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #555;
+    border-top: 1px solid #ddd;
+}
+
+@media (min-width: 768px) {
+    .stat-card {
+        grid-template-areas: "left middle right label";
+        grid-template-columns: 3rem 1fr 3rem auto;
+        align-items: center;
+    }
+
+    .stat-label {
+        border-top: none;
+        padding: 0 1rem;
+        font-weight: 600;
+    }
+}

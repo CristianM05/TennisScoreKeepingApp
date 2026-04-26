@@ -1,0 +1,165 @@
+﻿@page "{id:int}"
+@model MatchManagementApp.UI.Pages.PlayMatchModel
+@{
+    ViewData["Title"] = "Play Match";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/play-match.css" />
+}
+
+<h2 class="text-center mt-3 mb-4">Live Match Scoring</h2>
+
+@if (Model.MatchViewModel?.Score != null)
+{
+    <div class="scoreboard mb-4 table-responsive">
+        <table class="table table-bordered text-center align-middle">
+            <thead>
+                <tr>
+                    <th></th>
+                    @foreach (var idx in Model.MatchViewModel.DisplaySetIndices)
+                    {
+                        <th>Set @(idx + 1)</th>
+                    }
+                    <th>Current Game</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>You</strong>
+                        @if (Model.MatchViewModel.CurrentServer == "User")
+                        {
+                            <span class="badge bg-primary ms-2">Server</span>
+                        }
+                    </td>
+                    @foreach (var g in Model.MatchViewModel.UserSetGames)
+                    {
+                        <td>@g</td>
+                    }
+                    <td>@Model.MatchViewModel.GameUserDisplay</td>
+                </tr>
+                <tr>
+                    <td>
+                        <strong>Opponent</strong>
+                        @if (Model.MatchViewModel.CurrentServer == "Opponent")
+                        {
+                            <span class="badge bg-primary ms-2">Server</span>
+                        }
+                    </td>
+                    @foreach (var g in Model.MatchViewModel.OpponentSetGames)
+                    {
+                        <td>@g</td>
+                    }
+                    <td>@Model.MatchViewModel.GameOpponentDisplay</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.MatchViewModel?.MatchOver == true)
+{
+    <div class="alert alert-success text-center mt-4">
+        <h4>Match Over!</h4>
+        <a href="/MatchHistory" class="btn btn-primary mt-3">View Match History</a>
+    </div>
+}
+else if (Model.MatchViewModel != null)
+{
+    <div class="current-game-status text-center mb-3">
+        <span class="badge bg-info text-dark">
+            @if (Model.MatchViewModel.Score.InTiebreak)
+            {
+                <text>Tiebreak</text>
+            }
+            else
+            {
+                @(Model.Point.IsFirstServe ? "First Serve" : "Second Serve")
+            }
+        </span>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 mb-4">
+        <form method="post" class="d-inline-block">
+            <input type="hidden" asp-for="Point.MatchId" />
+            <input type="hidden" name="Point.IsUserWinner" value="@(Model.MatchViewModel.CurrentServer == "User" ? "true" : "false")" />
+            <input type="hidden" name="Point.IsFirstServe" value="@Model.Point.IsFirstServe.ToString().ToLower()" />
+            <input type="hidden" asp-for="Point.NumberOfShots" />
+            <button type="submit" name="IncrementShot" class="btn btn-secondary btn-lg px-4">
+                Shot (@Model.Point.NumberOfShots)
+            </button>
+        </form>
+
+        <form method="post" asp-page-handler="Undo" class="d-inline-block">
+            <input type="hidden" asp-for="Point.MatchId" />
+            <button type="submit" class="btn btn-outline-secondary btn-lg">
+                Undo Last Point
+            </button>
+        </form>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12 col-md-6 text-center">
+            <h5>@(Model.MatchViewModel.CurrentServer == "User" ? "You (Server)" : "You (Receiver)")</h5>
+            <form method="post">
+                <input type="hidden" asp-for="Point.MatchId" />
+                <input type="hidden" name="Point.IsUserWinner" value="true" />
+                <input type="hidden" name="Point.IsFirstServe" value="@Model.Point.IsFirstServe.ToString().ToLower()" />
+                <input type="hidden" asp-for="Point.NumberOfShots" />
+
+                @if (Model.MatchViewModel.CurrentServer == "User")
+                {
+                    <button type="submit"
+                            name="Point.PointType"
+                            value="Ace"
+                            class="btn btn-danger m-1"
+                            @(Model.Point.NumberOfShots >= 1 ? "disabled" : "")>
+                        Ace
+                    </button>
+                    <button type="submit"
+                            name="Point.PointType"
+                            value="Fault"
+                            class="btn btn-warning m-1"
+                            @(Model.Point.NumberOfShots >= 1 ? "disabled" : "")>
+                        Fault
+                    </button>
+                }
+                <button type="submit" name="Point.PointType" value="Winner" class="btn btn-primary m-1">Winner</button>
+                <button type="submit" name="Point.PointType" value="Unforced Error" class="btn btn-secondary m-1">Unforced Error</button>
+                <button type="submit" name="Point.PointType" value="Forced Error" class="btn btn-secondary m-1">Forced Error</button>
+            </form>
+        </div>
+
+        <div class="col-12 col-md-6 text-center">
+            <h5>@(Model.MatchViewModel.CurrentServer == "Opponent" ? "Opponent (Server)" : "Opponent (Receiver)")</h5>
+            <form method="post">
+                <input type="hidden" asp-for="Point.MatchId" />
+                <input type="hidden" name="Point.IsUserWinner" value="false" />
+                <input type="hidden" name="Point.IsFirstServe" value="@Model.Point.IsFirstServe.ToString().ToLower()" />
+                <input type="hidden" asp-for="Point.NumberOfShots" />
+
+                @if (Model.MatchViewModel.CurrentServer == "Opponent")
+                {
+                    <button type="submit"
+                            name="Point.PointType"
+                            value="Ace"
+                            class="btn btn-danger m-1"
+                            @(Model.Point.NumberOfShots >= 1 ? "disabled" : "")>
+                        Ace
+                    </button>
+                    <button type="submit"
+                            name="Point.PointType"
+                            value="Fault"
+                            class="btn btn-warning m-1"
+                            @(Model.Point.NumberOfShots >= 1 ? "disabled" : "")>
+                        Fault
+                    </button>
+                }
+                <button type="submit" name="Point.PointType" value="Winner" class="btn btn-primary m-1">Winner</button>
+                <button type="submit" name="Point.PointType" value="Unforced Error" class="btn btn-secondary m-1">Unforced Error</button>
+                <button type="submit" name="Point.PointType" value="Forced Error" class="btn btn-secondary m-1">Forced Error</button>
+            </form>
+        </div>
+    </div>
+}
